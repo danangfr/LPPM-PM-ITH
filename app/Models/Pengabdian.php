@@ -35,6 +35,24 @@ class Pengabdian extends Model
         'is_revised' => 'boolean',
     ];
 
+    public function getJudulAttribute($value)
+    {
+        try {
+            return \Illuminate\Support\Facades\Crypt::decryptString($value);
+        } catch (\Exception $e) {
+            return $value;
+        }
+    }
+
+    public function getSkemaAttribute($value)
+    {
+        try {
+            return \Illuminate\Support\Facades\Crypt::decryptString($value);
+        } catch (\Exception $e) {
+            return $value;
+        }
+    }
+
     public function revisionParent()
     {
         return $this->belongsTo(self::class, 'revised_from_id');

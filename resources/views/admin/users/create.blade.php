@@ -158,6 +158,17 @@
                 if (roleSelect.value === 'dosen') {
                     filterProgramStudi();
                 }
+
+                // Auto-select Jurusan when Program Studi is selected
+                prodiSelect.addEventListener('change', function() {
+                    const selectedOption = prodiSelect.options[prodiSelect.selectedIndex];
+                    const jurusanId = selectedOption.getAttribute('data-jurusan');
+                    
+                    if (jurusanId && jurusanSelect.value !== jurusanId) {
+                        jurusanSelect.value = jurusanId;
+                        // We strictly don't need to re-filter here as the current option is obviously valid for its own parent
+                    }
+                });
             });
         </script>
     </x-slot>

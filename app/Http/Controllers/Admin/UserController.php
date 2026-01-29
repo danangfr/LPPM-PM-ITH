@@ -73,7 +73,8 @@ class UserController extends Controller
         $user->password = Hash::make($validated['password']);
         
         // Only save jurusan and program studi for dosen role, and only if columns exist
-        if ($validated['role'] === 'dosen' && Schema::hasColumn('users', 'jurusan_id')) {
+        // Only save jurusan and program studi for dosen role
+        if ($validated['role'] === 'dosen') {
             $user->jurusan_id = $validated['jurusan_id'] ?? null;
             $user->program_studi_id = $validated['program_studi_id'] ?? null;
         }
@@ -118,15 +119,14 @@ class UserController extends Controller
         }
         
         // Only save jurusan and program studi for dosen role, and only if columns exist
-        if (Schema::hasColumn('users', 'jurusan_id')) {
-            if ($validated['role'] === 'dosen') {
-                $user->jurusan_id = $validated['jurusan_id'] ?? null;
-                $user->program_studi_id = $validated['program_studi_id'] ?? null;
-            } else {
-                // Clear jurusan and program studi if role is changed from dosen to something else
-                $user->jurusan_id = null;
-                $user->program_studi_id = null;
-            }
+        // Only save jurusan and program studi for dosen role
+        if ($validated['role'] === 'dosen') {
+            $user->jurusan_id = $validated['jurusan_id'] ?? null;
+            $user->program_studi_id = $validated['program_studi_id'] ?? null;
+        } else {
+            // Clear jurusan and program studi if role is changed from dosen to something else
+            $user->jurusan_id = null;
+            $user->program_studi_id = null;
         }
         
         $user->save();

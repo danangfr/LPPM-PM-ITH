@@ -4,7 +4,7 @@
     </x-slot>
 
     <x-admin.heading name="Timeline Management">
-        <a href="{{ route('timeline.create') }}" class="modern-btn modern-btn-primary">
+        <a href="{{ route('admin.timeline.create') }}" class="modern-btn modern-btn-primary">
             <i class="fa fa-plus me-1"></i> Buat Baru
         </a>
     </x-admin.heading>
@@ -23,7 +23,7 @@
                         <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
                         <h5 class="text-muted mb-2">Belum Ada Timeline</h5>
                         <p class="text-muted mb-4">Buat timeline pertama Anda untuk memulai.</p>
-                        <a href="{{ route('timeline.create') }}" class="modern-btn modern-btn-primary">
+                        <a href="{{ route('admin.timeline.create') }}" class="modern-btn modern-btn-primary">
                             <i class="fa fa-plus me-1"></i> Buat Timeline
                         </a>
                     </div>
@@ -33,7 +33,7 @@
     @else
         <div class="row">
             <div class="col-lg-12">
-                <div class="modern-table-container mb-4 fade-in-up">
+                <div class="modern-table-container mb-4 fade-in-up" style="overflow-x: auto;">
                     <table class="modern-table">
                         <thead>
                             <tr>
@@ -150,7 +150,7 @@
                                 </td>
                                 <td>
                                     <div class="d-flex gap-2">
-                                        <a href="{{ route('timeline.edit', $timeline->id) }}" class="modern-btn modern-btn-warning modern-btn-sm">
+                                        <a href="{{ route('admin.timeline.edit', $timeline->id) }}" class="modern-btn modern-btn-warning modern-btn-sm">
                                             <i class="fa fa-edit me-1"></i> Ubah
                                         </a>
                                         <button type="button" class="modern-btn modern-btn-danger modern-btn-sm show_confirm" 
@@ -219,7 +219,7 @@
                 var modalForm = deleteTimelineModal.querySelector('form')
 
                 modalBodyInput.textContent = title
-                modalForm.action = "{{ route('timeline.index') }}/" + id
+                modalForm.action = "{{ route('admin.timeline.index') }}/" + id
             })
         </script>
     </x-slot>

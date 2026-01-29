@@ -20,7 +20,7 @@
         <style>
         body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif !important; }
         :root {
-            --sidebar-width-full: 280px;
+            --sidebar-width-full: 230px;
             --bs-primary: #7c3aed;
             --bs-primary-rgb: 124,58,237;
         }
@@ -38,14 +38,15 @@
         #content > .container-fluid { max-width: 100% !important; margin-left: 0; margin-right: 0; padding-left: 2rem; padding-right: 2rem; }
         #content > .container-fluid.mt-3 { padding-left: 2rem; padding-right: 2rem; }
         /* Sidebar width control */
-        #accordionSidebar.sidebar-modern { width: var(--sidebar-width-full) !important; transition: transform .25s ease, box-shadow .25s ease, width .25s ease; }
-        body.sidebar-hidden #accordionSidebar.sidebar-modern,
-        body.sidebar-toggled #accordionSidebar.sidebar-modern {
-            transform: translateX(-105%);
+        #sidebar-wrapper { width: var(--sidebar-width-full) !important; transition: transform .25s ease, box-shadow .25s ease, width .25s ease; flex-shrink: 0; }
+        body.sidebar-hidden #sidebar-wrapper,
+        body.sidebar-toggled #sidebar-wrapper {
+            margin-left: calc(var(--sidebar-width-full) * -1);
+            transform: none; /* Reset transform as we use margin for static/flex layout */
             box-shadow: none;
         }
         /* Shift only the content area, not the whole body */
-        #content-wrapper { margin-left: var(--sidebar-width-full); transition: margin-left .25s ease; overflow: visible !important; }
+        #content-wrapper { flex-grow: 1; min-width: 0; transition: margin-left .25s ease; overflow: visible !important; }
         body.sidebar-hidden #content-wrapper,
         body.sidebar-toggled #content-wrapper { margin-left: 0 !important; }
         .sidebar-avatar { width: 40px; height: 40px; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 50% !important; flex-shrink: 0; }
@@ -98,23 +99,30 @@
                 box-shadow: 0 10px 22px rgba(15, 23, 42, 0.35);
             }
         }
-        @media (max-width: 1023.98px) {
-            #content-wrapper { margin-left: 0 !important; }
-            #content > .container-fluid,
-            #content > .container-fluid.mt-3 {
-                padding-left: 1.25rem;
-                padding-right: 1.25rem;
-            }
-        }
-        </style>
-    </head>
-    <body id="page-top">
 
-        <!-- Page Wrapper -->
-        <div id="wrapper">
-            @include('layouts.admin.side-bar')
-            <!-- Content Wrapper -->
-            <div id="content-wrapper" class="d-flex flex-column">
+        @media (max-width: 1023.98px) {
+            #sidebar-wrapper {
+                position: fixed;
+                z-index: 1035;
+                height: 100vh;
+                margin-left: 0;
+                transform: translateX(-100%);
+            }
+            body:not(.sidebar-hidden) #sidebar-wrapper {
+                transform: translateX(0);
+            }
+            #content-wrapper { margin-left: 0 !important; }
+             /* Overlay when sidebar is open on mobile? */
+        }
+    </style>
+</head>
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper" class="d-flex w-100">
+        @include('layouts.admin.side-bar')
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column min-vh-100">
                 
                 <!-- Main Content -->
                 <div id="content">

@@ -59,8 +59,34 @@ class PenelitianController extends Controller
             }
         }
 
+        if ($request->has('needs_reviewer') && $request->needs_reviewer == 1) {
+            $baseQuery->whereIn('status', ['submitted', 'buka_review', 'Pending', 'Diproses'])
+                      ->doesntHave('assignedReviewers');
+        }
+
+        if ($status = $request->get('status')) {
+            $baseQuery->where('status', $status);
+        }
+
         if ($skema = $request->get('skema')) {
-            $baseQuery->where('skema', $skema);
+            if ($skema === 'Lainnya') {
+                // Determine top 3 skemas to exclude (matching Dashboard Logic)
+                $topSkemas = Penelitian::where('is_draft', false)
+                    ->where('is_revised', false)
+                    ->whereNotNull('skema')
+                    ->where('skema', '!=', '')
+                    ->select('skema', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+                    ->groupBy('skema')
+                    ->orderByDesc('total')
+                    ->limit(3)
+                    ->pluck('skema');
+
+                if ($topSkemas->count() > 0) {
+                    $baseQuery->whereNotIn('skema', $topSkemas);
+                }
+            } else {
+                $baseQuery->where('skema', $skema);
+            }
         }
 
         if ($year = $request->get('year')) {

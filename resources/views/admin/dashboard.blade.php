@@ -19,23 +19,32 @@
     </style>
 
     <div class="row mb-4">
-        <div class="col-xl-2-4 col-md-6 mb-4">
-            <x-admin.dash-content-card title="Program Studi" :value="$kpis['totalProdi']" color="primary" icon="fas fa-university fa-2x"/>
+        <div class="col-xl-2-4 col-md-3 mb-2">
+            <x-admin.dash-content-card title="Program Studi" :value="$kpis['totalProdi']" color="primary" icon="fas fa-university" :href="route('program_studi.index')"/>
         </div>
-        <div class="col-xl-2-4 col-md-6 mb-4">
-            <x-admin.dash-content-card title="Total User" :value="$kpis['totalUsers']" color="success" icon="fas fa-users fa-2x"/>
+        <div class="col-xl-2-4 col-md-3 mb-2">
+            <x-admin.dash-content-card title="Total User" :value="$kpis['totalUsers']" color="success" icon="fas fa-users" :href="route('users.index')"/>
         </div>
-        <div class="col-xl-2-4 col-md-6 mb-4">
-            <x-admin.dash-content-card title="Penelitian" :value="$kpis['totalPenelitian']" color="info" icon="fas fa-flask fa-2x"/>
+        <div class="col-xl-2-4 col-md-3 mb-2">
+            <x-admin.dash-content-card title="Penelitian" :value="$kpis['totalPenelitian']" color="info" icon="fas fa-flask" :href="route('penelitian-adm.index')"/>
         </div>
-        <div class="col-xl-2-4 col-md-6 mb-4">
-            <x-admin.dash-content-card title="Pengabdian" :value="$kpis['totalPengabdian']" color="warning" icon="fas fa-hands-helping fa-2x"/>
+        <div class="col-xl-2-4 col-md-3 mb-2">
+            <x-admin.dash-content-card title="Pengabdian" :value="$kpis['totalPengabdian']" color="warning" icon="fas fa-hands-helping" :href="route('pengabdian-adm.index')"/>
         </div>
-        <div class="col-xl-2-4 col-md-6 mb-4">
-             <x-admin.dash-content-card title="Menunggu Reviewer" :value="$kpis['pendingAssignments']" color="danger" icon="fas fa-user-clock fa-2x"/>
+        <div class="col-xl-2-4 col-md-3 mb-2">
+             <x-admin.dash-content-card title="Menunggu Reviewer" :value="$kpis['pendingAssignments']" color="danger" icon="fas fa-user-clock">
+                <div class="d-flex gap-1">
+                    <a href="{{ route('penelitian-adm.index', ['needs_reviewer' => 1]) }}" class="btn btn-danger d-flex align-items-center justify-content-center" style="font-size: 0.7rem; padding: 1px 8px; height: 24px;" title="Lihat Penelitian">
+                        <i class="fas fa-flask me-1" style="font-size: 0.7rem;"></i> Penelitian
+                    </a>
+                    <a href="{{ route('pengabdian-adm.index', ['needs_reviewer' => 1]) }}" class="btn btn-warning text-dark d-flex align-items-center justify-content-center" style="font-size: 0.7rem; padding: 1px 8px; height: 24px;" title="Lihat Pengabdian">
+                        <i class="fas fa-hands-helping me-1" style="font-size: 0.7rem;"></i> Pengabdian
+                    </a>
+                </div>
+             </x-admin.dash-content-card>
         </div>
     </div>
-
+ 
     {{-- Detailed Funding Card --}}
     <div class="row mb-4">
         <div class="col-12">
@@ -129,12 +138,12 @@
                         </div>
                         <div class="col-md-5">
                             <div class="mt-4 text-start small">
-                                @foreach($status['penelitian']['labels'] as $index => $label)
+                                @foreach($status['labels'] as $index => $label)
                                     <div class="mb-3 d-flex align-items-center">
                                         <i class="fas fa-circle me-2"
-                                            style="color: {{ ['#22c55e', '#f59e0b', '#ef4444', '#0ea5e9', '#8b5cf6'][$index % 5] }}"></i>
+                                            style="color: {{ ['#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#6366F1'][$index % 5] }}"></i>
                                         <span class="text-capitalize">{{ $label }}</span>
-                                        <span class="fw-bold ms-auto">{{ $status['penelitian']['data'][$index] }}</span>
+                                        <span class="fw-bold ms-auto">{{ $status['data'][$index] }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -210,8 +219,8 @@
                 const pengabdian = @json($series['pengabdian']);
                 const pieLabels = @json($skema['labels']);
                 const pieData = @json($skema['data']);
-                const statusLabels = @json($status['penelitian']['labels'] ?? []);
-                const statusData = @json($status['penelitian']['data'] ?? []);
+                const statusLabels = @json($status['labels'] ?? []);
+                const statusData = @json($status['data'] ?? []);
 
                 const areaCtx = document.getElementById('adminAreaChart').getContext('2d');
                 new Chart(areaCtx, {
@@ -249,6 +258,7 @@
                     }
                 });
 
+                const pieRaw = @json($skema['raw']);
                 const pieCtx = document.getElementById('adminPieChart').getContext('2d');
                 new Chart(pieCtx, {
                     type: 'doughnut',
@@ -264,28 +274,53 @@
                         responsive: true,
                         maintainAspectRatio: false,
                         cutout: '60%',
-                        plugins: { legend: { position: 'bottom' } }
+                        plugins: { legend: { position: 'bottom' } },
+                        onClick: (evt, activeElements, chart) => {
+                            if (activeElements.length > 0) {
+                                const index = activeElements[0].index;
+                                const rawValue = pieRaw[index];
+                                if (rawValue) {
+                                    const url = "{{ route('penelitian-adm.index') }}?skema=" + encodeURIComponent(rawValue);
+                                    window.location.href = url;
+                                }
+                            }
+                        }
                     }
                 });
 
-                const statusCtx = document.getElementById('statusPenelitianChart').getContext('2d');
+            // Status Proposal Chart (Combined)
+            const statusCtx = document.getElementById('statusPenelitianChart');
+            if (statusCtx) {
                 new Chart(statusCtx, {
                     type: 'doughnut',
                     data: {
                         labels: statusLabels,
                         datasets: [{
                             data: statusData,
-                            backgroundColor: ['#22c55e', '#f59e0b', '#ef4444', '#0ea5e9', '#8b5cf6'],
-                            borderWidth: 0,
+                            backgroundColor: ['#10B981', '#F59E0B', '#EF4444', '#3B82F6', '#6366F1'],
+                            hoverOffset: 4
                         }]
                     },
                     options: {
                         responsive: true,
                         maintainAspectRatio: false,
                         cutout: '55%',
-                        plugins: { legend: { position: 'bottom' } }
+                        plugins: { legend: { position: 'bottom' } },
+                        onClick: (evt, activeElements, chart) => {
+                            if (activeElements.length > 0) {
+                                const index = activeElements[0].index;
+                                const label = statusLabels[index];
+                                if (label) {
+                                    // Capitalize first letter to match DB format usually (e.g. 'diproses' -> 'Diproses')
+                                    const formattedLabel = label.charAt(0).toUpperCase() + label.slice(1);
+                                    const url = "{{ route('penelitian-adm.index') }}?status=" + encodeURIComponent(formattedLabel);
+                                    window.location.href = url;
+                                }
+                            }
+                        }
                     }
                 });
+            }
             });
         </script>
     </x-slot>

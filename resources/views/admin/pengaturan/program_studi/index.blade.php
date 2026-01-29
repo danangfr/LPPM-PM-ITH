@@ -38,7 +38,7 @@
                             <td>{{ $key+1 }}</td>
                             <td>
                                 @if($value->jurusan)
-                                    <span class="status-badge jurusan">{{ $value->jurusan->nama }}</span>
+                                    <span class="status-badge jurusan" title="{{ $value->jurusan->nama }}" data-bs-toggle="tooltip">{{ $value->jurusan->kode }}</span>
                                 @else
                                     <span class="status-badge pending">Jurusan tidak ditemukan</span>
                                 @endif

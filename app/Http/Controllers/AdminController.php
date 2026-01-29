@@ -10,7 +10,7 @@ use App\Models\ProgramStudi;
 
 class AdminController extends Controller
 {
-    /**
+    /*
      * Display the admin dashboard.
      *
      * @return \Illuminate\View\View
@@ -48,58 +48,113 @@ class AdminController extends Controller
                 ->count();
         });
 
-        // 3. Status Breakdown (Clean Data)
-        $penelitianStatus = Penelitian::where('is_draft', false)
+        // 3. Status Breakdown (Unified)
+        // Normalize 'status' column which is user-facing status (e.g. Disetujui, Revisi).
+        $penelitianStatusRaw = Penelitian::where('is_draft', false)
             ->where('is_revised', false)
-            ->selectRaw('LOWER(COALESCE(status, "unknown")) as status, COUNT(*) as total')
+            ->selectRaw('COALESCE(status, "Unknown") as status, COUNT(*) as total')
             ->groupBy('status')
-            ->orderByDesc('total')
-            ->pluck('total', 'status');
+            ->pluck('total', 'status')->toArray();
 
-        $pengabdianStatus = Pengabdian::where('is_draft', false)
+        $pengabdianStatusRaw = Pengabdian::where('is_draft', false)
             ->where('is_revised', false)
-            ->selectRaw('LOWER(COALESCE(status, "unknown")) as status, COUNT(*) as total')
+            ->selectRaw('COALESCE(status, "Unknown") as status, COUNT(*) as total')
             ->groupBy('status')
-            ->orderByDesc('total')
-            ->pluck('total', 'status');
+            ->pluck('total', 'status')->toArray();
 
-        // NEW: Pending Reviewer Assignments (Bottleneck Indicator)
-        // Proposals that are ready for review ('buka_review' or 'submitted') but have NO reviewers assigned
+        // Merge Status
+        $combinedStatus = [];
+        $allKeys = array_unique(array_merge(array_keys($penelitianStatusRaw), array_keys($pengabdianStatusRaw)));
+        foreach ($allKeys as $key) {
+            $formattedKey = ucfirst(strtolower($key)); // Normalize key (e.g. "Disetujui")
+            if (!isset($combinedStatus[$formattedKey])) {
+                $combinedStatus[$formattedKey] = 0;
+            }
+            $p1 = $penelitianStatusRaw[$key] ?? 0;
+            $p2 = $pengabdianStatusRaw[$key] ?? 0;
+            $combinedStatus[$formattedKey] += ($p1 + $p2);
+        }
+        arsort($combinedStatus); 
+
+
+        // 4. Skema Breakdown (Unified)
+        // Penelitian
+        $penelitianSkemaRaw = Penelitian::where('is_draft', false)
+            ->where('is_revised', false)
+            ->whereNotNull('skema')
+            ->where('skema', '!=', '')
+            ->select('skema', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('skema')
+            ->pluck('total', 'skema')->toArray();
+
+        // Pengabdian
+        $pengabdianSkemaRaw = Pengabdian::where('is_draft', false)
+            ->where('is_revised', false)
+            ->whereNotNull('skema')
+            ->where('skema', '!=', '')
+            ->select('skema', \Illuminate\Support\Facades\DB::raw('count(*) as total'))
+            ->groupBy('skema')
+            ->pluck('total', 'skema')->toArray();
+
+        // Merge Skema
+        $combinedSkema = [];
+        $allSkemaKeys = array_unique(array_merge(array_keys($penelitianSkemaRaw), array_keys($pengabdianSkemaRaw)));
+        
+        foreach ($allSkemaKeys as $rawSkema) {
+            $countPenelitian = $penelitianSkemaRaw[$rawSkema] ?? 0;
+            $countPengabdian = $pengabdianSkemaRaw[$rawSkema] ?? 0;
+            $combinedSkema[$rawSkema] = $countPenelitian + $countPengabdian;
+        }
+        arsort($combinedSkema);
+
+        // Process Top 3 + Lainnya
+        $topSkemas = array_slice($combinedSkema, 0, 3, true);
+        $othersCount = array_sum(array_slice($combinedSkema, 3));
+
+        $skemaLabels = [];
+        $skemaData = [];
+        $skemaRaw = [];
+
+        foreach ($topSkemas as $raw => $count) {
+            $label = $raw;
+            // Try decryption
+            try {
+                $label = \Illuminate\Support\Facades\Crypt::decryptString($raw);
+            } catch (\Exception $e) {
+                // If it looks like base64
+                if (strlen($raw) > 30 && substr($raw, -1) == '=') {
+                     // Keep raw or show friendly error? Previous code used friendly Text.
+                     // But we just fixed the Accessor, so maybe we don't need this try-catch block here IF we used Models.
+                     // BUT: This query uses selectRaw/groupBy, so it returns raw strings, not Models. Accessor won't trigger automatically on direct DB fetch unless we hydrate.
+                     // So we keep decryption logic here.
+                     $label = 'Skema Terenkripsi (' . substr($raw, 0, 8) . '...)';
+                }
+            }
+            $skemaLabels[] = $label;
+            $skemaData[] = $count;
+            $skemaRaw[] = $raw;
+        }
+
+        if ($othersCount > 0) {
+            $skemaLabels[] = 'Lainnya';
+            $skemaData[] = $othersCount;
+            $skemaRaw[] = 'Lainnya'; 
+        }
+
+        // NEW: Pending Reviewer Assignments
         $pendingPenelitian = Penelitian::where('is_draft', false)
             ->where('is_revised', false)
-            ->whereIn('status', ['submitted', 'buka_review'])
+            ->whereIn('status', ['submitted', 'buka_review', 'Pending', 'Diproses'])
             ->doesntHave('assignedReviewers')
             ->count();
 
         $pendingPengabdian = Pengabdian::where('is_draft', false)
             ->where('is_revised', false)
-            ->whereIn('status', ['submitted', 'buka_review'])
+            ->whereIn('status', ['submitted', 'buka_review', 'Pending', 'Diproses'])
             ->doesntHave('assignedReviewers')
             ->count();
 
         $pendingAssignments = $pendingPenelitian + $pendingPengabdian;
-
-        // 4. Skema Breakdown (Clean Data & Decrypt Labels)
-        $allSkemaCounts = Penelitian::where('is_draft', false)
-            ->where('is_revised', false)
-            ->pluck('skema')
-            ->filter(fn($v) => $v !== '' && $v !== null)
-            ->map(function ($skema) {
-                // Try decryption if it looks encrypted (optional, assuming simplistic check or try/catch)
-                try {
-                    return \Illuminate\Support\Facades\Crypt::decryptString($skema);
-                } catch (\Exception $e) {
-                    return $skema;
-                }
-            })
-            ->countBy()
-            ->sortDesc();
-
-        $topSkema = $allSkemaCounts->take(3);
-        $othersCount = $allSkemaCounts->sum() - $topSkema->sum();
-        if ($othersCount > 0) {
-            $topSkema = $topSkema->put('Lainnya', $othersCount);
-        }
 
         // 5. Recent Submissions (Unified List)
         $limit = 5;
@@ -124,9 +179,9 @@ class AdminController extends Controller
                 'totalPenelitian' => $totalPenelitian,
                 'totalPengabdian' => $totalPengabdian,
                 'totalFunding' => $totalFunding,
-                'fundingPenelitian' => $fundingPenelitian, // Add breakdown
-                'fundingPengabdian' => $fundingPengabdian, // Add breakdown
-                'pendingAssignments' => $pendingAssignments, // New Metric
+                'fundingPenelitian' => $fundingPenelitian, 
+                'fundingPengabdian' => $fundingPengabdian, 
+                'pendingAssignments' => $pendingAssignments, 
             ],
             'months' => $months,
             'series' => [
@@ -134,18 +189,13 @@ class AdminController extends Controller
                 'pengabdian' => $pengabdianMonthly,
             ],
             'skema' => [
-                'labels' => $topSkema->keys()->values(),
-                'data' => $topSkema->values(),
+                'labels' => $skemaLabels,
+                'data' => $skemaData,
+                'raw' => $skemaRaw,
             ],
             'status' => [
-                'penelitian' => [
-                    'labels' => $penelitianStatus->keys()->values(),
-                    'data' => $penelitianStatus->values(),
-                ],
-                'pengabdian' => [
-                    'labels' => $pengabdianStatus->keys()->values(),
-                    'data' => $pengabdianStatus->values(),
-                ],
+                'labels' => array_keys($combinedStatus),
+                'data' => array_values($combinedStatus),
             ],
             'latestSubmissions' => $latestSubmissions,
         ]);

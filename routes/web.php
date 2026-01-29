@@ -67,11 +67,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
 });
 Route::prefix('admin')->group(function () {
-    Route::resource('timeline', TimelineController::class);
+    // Route::resource('timeline', TimelineController::class); // Removed duplicate
 });
 
 Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('timeline', TimelineController::class)->except(['show']);
+    Route::resource('timeline', TimelineController::class); // Removed except(['show']) to start fresh, or keep it if show is not needed. The controller doesn't have show method, so except show is fine.
+    Route::resource('landing-page', \App\Http\Controllers\Admin\LandingPageController::class)->only(['index', 'update']);
     Route::resource('landing-page', \App\Http\Controllers\Admin\LandingPageController::class)->only(['index', 'update']);
     Route::resource('laporan-kemajuan', \App\Http\Controllers\Admin\PPM\LaporanKemajuanController::class)->only(['index', 'show']);
     Route::get('laporan-kemajuan/{id}/download-pdf', [\App\Http\Controllers\Admin\PPM\LaporanKemajuanController::class, 'downloadPdf'])->name('laporan-kemajuan.download-pdf');
@@ -113,3 +114,12 @@ Route::middleware(['auth'])->group(function () {
 | Admin Routes
 |
 */
+
+Route::get('/debug-rab-data', function() {
+    return [
+        'kelompok_rab_columns' => \Illuminate\Support\Facades\Schema::getColumnListing('kelompok_rab'),
+        'kelompok_rab_data' => \App\Models\KelompokRab::all(),
+        'komponen_rab_columns' => \Illuminate\Support\Facades\Schema::getColumnListing('komponen_rab'),
+        'komponen_rab_data' => \App\Models\KomponenRab::all(),
+    ];
+});

@@ -10,27 +10,35 @@
         --sb-active: #7c3aed;
     }
 
-    .sidebar.sidebar-modern {
+    .sidebar-wrapper {
         background: linear-gradient(180deg, var(--sb-bg) 0%, var(--sb-bg2) 100%);
-        color: var(--sb-text);
-        padding: 0.7rem 0.85rem 0.5rem;
-        width: var(--sidebar-width-full, 280px);
+        width: var(--sidebar-width-full, 230px);
         box-shadow: inset 0 0 0 1px rgba(124, 58, 237, 0.15);
         border-right: 1px solid rgba(124, 58, 237, 0.18);
         border-top-right-radius: 16px;
         border-bottom-right-radius: 16px;
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
         min-height: 100vh;
-        height: 100%;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+        z-index: 1035;
+        transition: margin-left .25s ease, transform .25s ease;
+    }
+
+    .sidebar.sidebar-modern {
+        background: transparent;
+        width: 100%;
+        padding: 0.7rem 0.85rem 0.5rem;
+        position: sticky;
+        top: 0;
+        height: 100vh;
         overflow-y: auto;
         -ms-overflow-style: none;
         scrollbar-width: none;
         box-sizing: border-box;
-        z-index: 1035;
-        transition: transform .28s ease, box-shadow .28s ease, width .28s ease;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
     }
 
     .sidebar.sidebar-modern::-webkit-scrollbar {
@@ -45,9 +53,7 @@
         background: radial-gradient(120% 120% at 0% 0%, rgba(124, 58, 237, .22) 0%, rgba(139, 92, 246, .18) 42%, rgba(255, 255, 255, 0.04) 100%);
         color: var(--sb-text);
         box-shadow: 0 4px 16px rgba(2, 6, 23, .25) inset, 0 6px 22px rgba(2, 6, 23, .35);
-        position: sticky;
-        top: 0;
-        z-index: 1;
+        position: relative;
     }
 
     .sidebar.sidebar-modern .sidebar-brand-icon {
@@ -63,7 +69,6 @@
         transform: translateX(-50%);
         color: var(--sb-text);
         line-height: 1.2;
-        z-index: 1;
     }
 
     .sidebar.sidebar-modern .sidebar-brand small {
@@ -209,10 +214,10 @@
     .sidebar-collapse-toggle {
         position: fixed;
         top: 50%;
-        left: var(--sidebar-width-full, 320px);
+        left: var(--sidebar-width-full, 230px);
         transform: translate(-50%, -50%);
-        width: 36px;
-        height: 36px;
+        width: 38px;
+        height: 38px;
         border-radius: 999px;
         border: none;
         background: #fff;
@@ -223,7 +228,7 @@
         align-items: center;
         justify-content: center;
         z-index: 1036;
-        transition: left .25s ease, background .2s ease, color .2s ease, transform .25s ease;
+        transition: left .25s ease, background .2s ease, color .2s ease, transform .25s ease, box-shadow .25s ease;
     }
 
     .sidebar-collapse-toggle:hover {
@@ -241,8 +246,11 @@
 
     @media (max-width: 1023.98px) {
         .sidebar.sidebar-modern {
-            width: var(--sidebar-width-full, 280px);
-            height: 100vh;
+             /* width: var(--sidebar-width-full, 280px); Removed since wrapper handles width */
+        }
+        
+        .sidebar-wrapper {
+             /* Wrapper should probably not be fixed here because app.blade handle toggle on wrapper? */
         }
 
         .sidebar.sidebar-modern .sidebar-brand {
@@ -272,12 +280,13 @@
             text-align: left;
         }
 
-        body:not(.sidebar-ready) #accordionSidebar.sidebar-modern {
+        body:not(.sidebar-ready) .sidebar-wrapper {
             transform: translateX(-105%);
             transition: none !important;
         }
     }
 </style>
+<nav id="sidebar-wrapper" class="sidebar-wrapper">
 <ul class="navbar-nav sidebar sidebar-dark accordion d-flex flex-column sidebar-modern" id="accordionSidebar">
 
     <!-- Sidebar - Brand -->
@@ -390,6 +399,7 @@
     </li>
 
 </ul>
+</nav>
 <!-- End of Sidebar -->
 
 <button class="sidebar-collapse-toggle" id="sidebarCollapseToggle" type="button" aria-label="Sembunyikan sidebar">

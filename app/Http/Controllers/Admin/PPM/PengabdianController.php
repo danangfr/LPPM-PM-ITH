@@ -59,6 +59,11 @@ class PengabdianController extends Controller
             }
         }
 
+        if ($request->has('needs_reviewer') && $request->needs_reviewer == 1) {
+            $baseQuery->whereIn('status', ['submitted', 'buka_review', 'Pending', 'Diproses'])
+                      ->doesntHave('assignedReviewers');
+        }
+
         if ($skema = $request->get('skema')) {
             $baseQuery->where('skema', $skema);
         }

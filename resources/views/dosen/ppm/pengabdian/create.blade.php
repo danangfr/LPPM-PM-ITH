@@ -59,6 +59,25 @@
                             @csrf
                             <fieldset class="border-0 p-0 m-0" @disabled(!$uploadOpen)>
                                 <div class="modern-card-body">
+                                    @if ($errors->any())
+                                        <div class="modern-alert modern-alert-danger mb-3 fade-in-up">
+                                            <div class="d-flex align-items-center">
+                                                <i class="fa fa-exclamation-triangle me-2 fa-lg"></i>
+                                                <div class="fw-bold">Terjadi kesalahan validasi:</div>
+                                            </div>
+                                            <ul class="mb-0 mt-2 ps-3">
+                                                @foreach ($errors->all() as $error)
+                                                    <li>{{ $error }}</li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    @endif
+
+                                    @if (session('error'))
+                                        <div class="modern-alert modern-alert-danger mb-3 fade-in-up">
+                                            <i class="fa fa-exclamation-triangle me-2"></i>{{ session('error') }}
+                                        </div>
+                                    @endif
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="modern-form-group">

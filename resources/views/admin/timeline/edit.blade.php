@@ -9,11 +9,11 @@
                 <div class="modern-card fade-in-up">
                     <div class="modern-card-header d-flex align-items-center justify-content-between">
                         <h4 class="mb-0"><i class="fa fa-calendar-edit me-2"></i>Edit Timeline</h4>
-                        <a href="{{ route('timeline.index') }}" class="modern-btn modern-btn-secondary">
+                        <a href="{{ route('admin.timeline.index') }}" class="modern-btn modern-btn-secondary">
                             <i class="fa fa-arrow-left me-2"></i>Kembali
                         </a>
                     </div>
-                    <form method="POST" action="{{ route('timeline.update', $timeline->id) }}" onsubmit="return validateTimeline()">
+                    <form method="POST" action="{{ route('admin.timeline.update', $timeline->id) }}" onsubmit="return validateTimeline()">
                 @csrf
                 @method('PUT')
                         <div class="modern-card-body">
@@ -54,8 +54,8 @@
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="upload_start_date"></i>Upload Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="upload_start_date" id="upload_start_date" class="modern-form-input" value="{{ old('upload_start_date', $timeline->upload_start_date ? date('Y-m-d\TH:i', strtotime($timeline->upload_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="upload_start_date"></i>Upload Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="upload_start_date" id="upload_start_date" class="modern-form-input" value="{{ old('upload_start_date', $timeline->upload_start_date ? date('Y-m-d', strtotime($timeline->upload_start_date)) : '') }}" required>
                                         @error('upload_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -63,8 +63,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="upload_end_date"></i>Upload End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="upload_end_date" id="upload_end_date" class="modern-form-input" value="{{ old('upload_end_date', $timeline->upload_end_date ? date('Y-m-d\TH:i', strtotime($timeline->upload_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="upload_end_date"></i>Upload End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="upload_end_date" id="upload_end_date" class="modern-form-input" value="{{ old('upload_end_date', $timeline->upload_end_date ? date('Y-m-d', strtotime($timeline->upload_end_date)) : '') }}" required>
                                         @error('upload_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -77,8 +77,8 @@
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="review_start_date"></i>Review Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="review_start_date" id="review_start_date" class="modern-form-input" value="{{ old('review_start_date', $timeline->review_start_date ? date('Y-m-d\TH:i', strtotime($timeline->review_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="review_start_date"></i>Review Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="review_start_date" id="review_start_date" class="modern-form-input" value="{{ old('review_start_date', $timeline->review_start_date ? date('Y-m-d', strtotime($timeline->review_start_date)) : '') }}" required>
                                         @error('review_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -86,8 +86,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="review_end_date"></i>Review End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="review_end_date" id="review_end_date" class="modern-form-input" value="{{ old('review_end_date', $timeline->review_end_date ? date('Y-m-d\TH:i', strtotime($timeline->review_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="review_end_date"></i>Review End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="review_end_date" id="review_end_date" class="modern-form-input" value="{{ old('review_end_date', $timeline->review_end_date ? date('Y-m-d', strtotime($timeline->review_end_date)) : '') }}" required>
                                         @error('review_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -100,8 +100,8 @@
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="admin_decision_start_date"></i>Penyetujuan Admin Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="admin_decision_start_date" id="admin_decision_start_date" class="modern-form-input" value="{{ old('admin_decision_start_date', $timeline->admin_decision_start_date ? date('Y-m-d\TH:i', strtotime($timeline->admin_decision_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="admin_decision_start_date"></i>Penyetujuan Admin Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="admin_decision_start_date" id="admin_decision_start_date" class="modern-form-input" value="{{ old('admin_decision_start_date', $timeline->admin_decision_start_date ? date('Y-m-d', strtotime($timeline->admin_decision_start_date)) : '') }}" required>
                                         @error('admin_decision_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -109,8 +109,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="admin_decision_end_date"></i>Penyetujuan Admin End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="admin_decision_end_date" id="admin_decision_end_date" class="modern-form-input" value="{{ old('admin_decision_end_date', $timeline->admin_decision_end_date ? date('Y-m-d\TH:i', strtotime($timeline->admin_decision_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="admin_decision_end_date"></i>Penyetujuan Admin End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="admin_decision_end_date" id="admin_decision_end_date" class="modern-form-input" value="{{ old('admin_decision_end_date', $timeline->admin_decision_end_date ? date('Y-m-d', strtotime($timeline->admin_decision_end_date)) : '') }}" required>
                                         @error('admin_decision_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -123,8 +123,8 @@
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="revision_start_date"></i>Revisi Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="revision_start_date" id="revision_start_date" class="modern-form-input" value="{{ old('revision_start_date', $timeline->revision_start_date ? date('Y-m-d\TH:i', strtotime($timeline->revision_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="revision_start_date"></i>Revisi Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="revision_start_date" id="revision_start_date" class="modern-form-input" value="{{ old('revision_start_date', $timeline->revision_start_date ? date('Y-m-d', strtotime($timeline->revision_start_date)) : '') }}" required>
                                         @error('revision_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -132,8 +132,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="revision_end_date"></i>Revisi End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="revision_end_date" id="revision_end_date" class="modern-form-input" value="{{ old('revision_end_date', $timeline->revision_end_date ? date('Y-m-d\TH:i', strtotime($timeline->revision_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="revision_end_date"></i>Revisi End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="revision_end_date" id="revision_end_date" class="modern-form-input" value="{{ old('revision_end_date', $timeline->revision_end_date ? date('Y-m-d', strtotime($timeline->revision_end_date)) : '') }}" required>
                                         @error('revision_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -149,8 +149,8 @@
                                 
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="progress_submission_start_date"></i>Pengajuan Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="progress_submission_start_date" id="progress_submission_start_date" class="modern-form-input" value="{{ old('progress_submission_start_date', $timeline->progress_submission_start_date ? date('Y-m-d\TH:i', strtotime($timeline->progress_submission_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="progress_submission_start_date"></i>Pengajuan Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="progress_submission_start_date" id="progress_submission_start_date" class="modern-form-input" value="{{ old('progress_submission_start_date', $timeline->progress_submission_start_date ? date('Y-m-d', strtotime($timeline->progress_submission_start_date)) : '') }}" required>
                                         @error('progress_submission_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -158,8 +158,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="progress_submission_end_date"></i>Pengajuan End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="progress_submission_end_date" id="progress_submission_end_date" class="modern-form-input" value="{{ old('progress_submission_end_date', $timeline->progress_submission_end_date ? date('Y-m-d\TH:i', strtotime($timeline->progress_submission_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="progress_submission_end_date"></i>Pengajuan End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="progress_submission_end_date" id="progress_submission_end_date" class="modern-form-input" value="{{ old('progress_submission_end_date', $timeline->progress_submission_end_date ? date('Y-m-d', strtotime($timeline->progress_submission_end_date)) : '') }}" required>
                                         @error('progress_submission_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -170,8 +170,8 @@
                                 
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="progress_review_start_date"></i>Peninjauan Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="progress_review_start_date" id="progress_review_start_date" class="modern-form-input" value="{{ old('progress_review_start_date', $timeline->progress_review_start_date ? date('Y-m-d\TH:i', strtotime($timeline->progress_review_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="progress_review_start_date"></i>Peninjauan Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="progress_review_start_date" id="progress_review_start_date" class="modern-form-input" value="{{ old('progress_review_start_date', $timeline->progress_review_start_date ? date('Y-m-d', strtotime($timeline->progress_review_start_date)) : '') }}" required>
                                         @error('progress_review_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -179,8 +179,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="progress_review_end_date"></i>Peninjauan End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="progress_review_end_date" id="progress_review_end_date" class="modern-form-input" value="{{ old('progress_review_end_date', $timeline->progress_review_end_date ? date('Y-m-d\TH:i', strtotime($timeline->progress_review_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="progress_review_end_date"></i>Peninjauan End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="progress_review_end_date" id="progress_review_end_date" class="modern-form-input" value="{{ old('progress_review_end_date', $timeline->progress_review_end_date ? date('Y-m-d', strtotime($timeline->progress_review_end_date)) : '') }}" required>
                                         @error('progress_review_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -194,8 +194,8 @@
                                 
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="final_submission_start_date"></i>Pengajuan Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="final_submission_start_date" id="final_submission_start_date" class="modern-form-input" value="{{ old('final_submission_start_date', $timeline->final_submission_start_date ? date('Y-m-d\TH:i', strtotime($timeline->final_submission_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="final_submission_start_date"></i>Pengajuan Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="final_submission_start_date" id="final_submission_start_date" class="modern-form-input" value="{{ old('final_submission_start_date', $timeline->final_submission_start_date ? date('Y-m-d', strtotime($timeline->final_submission_start_date)) : '') }}" required>
                                         @error('final_submission_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -203,8 +203,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="final_submission_end_date"></i>Pengajuan End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="final_submission_end_date" id="final_submission_end_date" class="modern-form-input" value="{{ old('final_submission_end_date', $timeline->final_submission_end_date ? date('Y-m-d\TH:i', strtotime($timeline->final_submission_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="final_submission_end_date"></i>Pengajuan End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="final_submission_end_date" id="final_submission_end_date" class="modern-form-input" value="{{ old('final_submission_end_date', $timeline->final_submission_end_date ? date('Y-m-d', strtotime($timeline->final_submission_end_date)) : '') }}" required>
                                         @error('final_submission_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -215,8 +215,8 @@
                                 
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="final_review_start_date"></i>Peninjauan Start Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="final_review_start_date" id="final_review_start_date" class="modern-form-input" value="{{ old('final_review_start_date', $timeline->final_review_start_date ? date('Y-m-d\TH:i', strtotime($timeline->final_review_start_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="final_review_start_date"></i>Peninjauan Start Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="final_review_start_date" id="final_review_start_date" class="modern-form-input" value="{{ old('final_review_start_date', $timeline->final_review_start_date ? date('Y-m-d', strtotime($timeline->final_review_start_date)) : '') }}" required>
                                         @error('final_review_start_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -224,8 +224,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     <div class="modern-form-group">
-                                        <label class="modern-form-label" for="final_review_end_date"></i>Peninjauan End Date & Time <span class="text-danger">*</span></label>
-                                        <input type="datetime-local" name="final_review_end_date" id="final_review_end_date" class="modern-form-input" value="{{ old('final_review_end_date', $timeline->final_review_end_date ? date('Y-m-d\TH:i', strtotime($timeline->final_review_end_date)) : '') }}" required>
+                                        <label class="modern-form-label" for="final_review_end_date"></i>Peninjauan End Date <span class="text-danger">*</span></label>
+                                        <input type="date" name="final_review_end_date" id="final_review_end_date" class="modern-form-input" value="{{ old('final_review_end_date', $timeline->final_review_end_date ? date('Y-m-d', strtotime($timeline->final_review_end_date)) : '') }}" required>
                                         @error('final_review_end_date')
                                             <div class="text-danger small mt-1">{{ $message }}</div>
                                         @enderror
@@ -303,8 +303,8 @@
                     const year = parseInt(periodInput.value, 10);
                     if (!Number.isInteger(year) || year < 1900 || year > 2999) return null;
                     return {
-                        start: `${year}-01-01T00:00`,
-                        end: `${year}-12-31T23:59`
+                        start: `${year}-01-01`,
+                        end: `${year}-12-31`
                     };
                 };
 
@@ -323,50 +323,14 @@
 
                 const applySequentialConstraints = () => {
                     const bounds = getYearBounds();
-                    let currentMin = bounds ? bounds.start : '';
-
-                    timelineFields.forEach((field, index) => {
+                    // Tidak lagi memaksa urutan antar fase, hanya dalam satu fase (Start <= End)
+                    
+                    timelineFields.forEach((field) => {
                         const startInput = document.getElementById(field.start);
                         const endInput = document.getElementById(field.end);
                         if (!startInput || !endInput) return;
 
-                        // Set min untuk start input berdasarkan periode sebelumnya
-                        if (currentMin) {
-                            startInput.min = currentMin;
-                        } else {
-                            startInput.removeAttribute('min');
-                        }
-                        if (bounds) {
-                            startInput.max = bounds.end;
-                        } else {
-                            startInput.removeAttribute('max');
-                        }
-
-                        // Set min untuk end input berdasarkan start input
-                        const startValue = startInput.value;
-                        if (startValue) {
-                            endInput.min = startValue;
-                        } else if (currentMin) {
-                            endInput.min = currentMin;
-                        } else {
-                            endInput.removeAttribute('min');
-                        }
-                        if (bounds) {
-                            endInput.max = bounds.end;
-                        } else {
-                            endInput.removeAttribute('max');
-                        }
-
-                        // Update currentMin untuk periode berikutnya
-                        const endValue = endInput.value;
-                        if (endValue) {
-                            currentMin = endValue;
-                        } else if (startValue) {
-                            // Jika end belum diisi tapi start sudah, gunakan start sebagai min untuk periode berikutnya
-                            currentMin = startValue;
-                        }
-
-                        // Validasi real-time dan tampilkan error jika ada
+                        // Pastikan start <= end valid
                         validateFieldPair(startInput, endInput, field.name);
                     });
                 };
@@ -385,8 +349,8 @@
                         const start = new Date(startValue);
                         const end = new Date(endValue);
                         
-                        if (end <= start) {
-                            showFieldError(startInput, `${fieldName}: End Date harus lebih besar dari Start Date.`);
+                        if (end < start) {
+                            showFieldError(startInput, `${fieldName}: End Date harus sama atau setelah Start Date.`);
                             return false;
                         }
                     }
@@ -520,8 +484,6 @@
                     }
                 }
 
-                let prevEnd = null;
-
                 for (let i = 0; i < timelineFields.length; i++) {
                     const field = timelineFields[i];
                     const startInput = document.getElementById(field.start);
@@ -545,23 +507,15 @@
                     const start = new Date(startValue);
                     const end = new Date(endValue);
 
-                    if (end <= start) {
-                        showValidationError(`${field.name}: End Date & Time harus lebih besar dari Start Date & Time.`);
+                    if (end < start) {
+                        showValidationError(`${field.name}: End Date harus sama atau setelah Start Date.`);
                         endInput.focus();
                         return false;
                     }
-
-                    if (prevEnd && start <= prevEnd) {
-                        showValidationError(`${field.name}: Start Date & Time harus lebih besar dari periode sebelumnya.`);
-                        startInput.focus();
-                        return false;
-                    }
-
-                    prevEnd = end;
-                }
-
-                return true;
             }
+
+            return true;
+        }
         </script>
     </x-slot>
 </x-admin-layout>
